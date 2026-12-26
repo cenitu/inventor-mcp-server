@@ -369,6 +369,21 @@ def output_tests(inv, run):
              lambda: _expect_error(lambda: inv.make_drawing(os.path.join(tmp, "x.pdf"), parts_list=True),
                                    "for an assembly"))
 
+    def views_and_dimension():
+        model = inv.active_document()
+        out = inv.add_drawing_views(views="top,right,iso")
+        drawing = inv.active_document()
+        try:
+            curves = inv.view_curves()
+            number = next(int(row.split(":")[0]) for row in curves.splitlines() if " line " in row)
+            out += "\n" + inv.add_dimension(number)
+            ok = drawing.ActiveSheet.DrawingViews.Count == 4 and "dimension on" in out
+            return out if ok else _raise(out)
+        finally:
+            drawing.Close(True)
+            model.Activate()
+    run.step("add_drawing_views and add_dimension", views_and_dimension)
+
     def drawing_status():
         inv.app.Documents.Add(api.kDrawingDocumentObject, "", True)
         info = inv.get_document_info()
