@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Work in an open drawing** (69 tools): `add_drawing_views` places orthographic views with the
+  Base View command (a base view plus projected views, following the standard's first / third angle),
+  `find_view_curves` numbers a view's curves, and `add_dimension` adds general dimensions to them
+  (linear, aligned, radius, diameter, angular). `create_drawing` is unchanged.
+
 ## 1.2.1 — 2026-11-17
 
 Faster reads and one fix; no tool is added or renamed (66).

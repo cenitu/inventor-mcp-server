@@ -74,8 +74,8 @@ check("wrapped tools keep their parameters",
 read_only = sorted(t.name for t in pkg_tools   # by wire name: the attribute differs between SDK 1.x and 2.x
                    if t.annotations and t.annotations.model_dump(by_alias=True).get("readOnlyHint"))
 check("the tools that only look are marked read-only, and no tool that changes something is",
-      read_only == ["capture_view", "check_fastener_alignment", "check_interference", "check_sketch", "find_edges", "find_faces", "get_status",
-                    "inspect_model", "list_instances", "measure_distance"], str(read_only))
+      read_only == ["capture_view", "check_fastener_alignment", "check_interference", "check_sketch", "find_edges", "find_faces", "find_view_curves",
+                    "get_status", "inspect_model", "list_instances", "measure_distance"], str(read_only))
 
 print("Inventor thread (no Inventor needed):")
 import threading, time
@@ -554,6 +554,19 @@ for label, kwargs, fragment in (
 conn._app = Fake(ActiveDocument=Fake(DocumentType=12290, FullFileName="", DisplayName="Part1", ComponentDefinition=Fake()))
 ok, why = raises(lambda: conn.make_drawing(r"C:\work\out.pdf"), "Save the model first")
 check("create_drawing: an unsaved model is refused", ok, why)
+for label, call, fragment in (
+        ("add_drawing_views: an unknown base view is refused", lambda: conn.add_drawing_views(base="iso"), "base must be"),
+        ("add_drawing_views: an unknown projected view is refused",
+         lambda: conn.add_drawing_views(views="top,back"), "back"),
+        ("add_drawing_views: position is two numbers", lambda: conn.add_drawing_views(position=[10]), "[x, y]"),
+        ("add_drawing_views: an unsaved model is refused", lambda: conn.add_drawing_views(), "Save the model first"),
+        ("add_dimension: an unknown kind is refused", lambda: conn.add_dimension(1, kind="chamfer"), "kind must be"),
+        ("add_dimension: a diameter takes one curve", lambda: conn.add_dimension(1, 2, kind="diameter"), "one curve"),
+        ("add_dimension: an angle takes two", lambda: conn.add_dimension(1, kind="angular"), "two lines"),
+        ("add_dimension: an unknown curve point is refused", lambda: conn.add_dimension(1, point1="corner"), "corner"),
+        ("add_dimension: needs a drawing", lambda: conn.add_dimension(1), "not a drawing")):
+    ok, why = raises(call, fragment)
+    check(label, ok, why)
 
 # features by index or name, patterns and mirrors
 feats = [Fake(Name="Extrusion1"), Fake(Name="Hole1")]

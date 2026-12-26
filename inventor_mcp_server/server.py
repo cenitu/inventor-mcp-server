@@ -2235,6 +2235,65 @@ def create_drawing(pdf_path: str, views: str = "front,top,right,iso", template: 
 
 
 @tool()
+def add_drawing_views(model_path: str = "", views: str = "top,right", base: str = "front",
+                      scale: float = 0, position: list[float] | None = None,
+                      hidden_lines: bool = False, template: str = "ISO") -> str:
+    """Orthographic views with Inventor's Base View command: a base view and views projected
+    from it, in the active drawing — or in a new drawing if the active document is not one.
+    The drawing stays open and unsaved, to be dimensioned (find_view_curves, add_dimension).
+    For a finished PDF in one call use create_drawing instead.
+
+    Args:
+        model_path: The .ipt / .iam to draw. Empty: the active model, or the one the active
+                    drawing already shows.
+        views: Projected views, "top,right" by default: top, bottom, left, right (sides of
+               the base view, placed by the drawing standard's first / third angle) and iso.
+        base: front, top, right, left, back or bottom.
+        scale: 0 = largest standard scale that fits; or e.g. 0.2 for 1:5.
+        position: [x, y] centre of the base view, mm from the sheet's bottom left.
+        hidden_lines: Show hidden edges.
+        template: Template of a new drawing (ISO, DIN, ANSI (mm) …) or a full .idw path.
+    """
+    return inv.add_drawing_views(model_path, views, base, scale, position, hidden_lines, template)
+
+
+@tool(read_only=True)
+def find_view_curves(view: str = "") -> str:
+    """The curves of a view in the active drawing, numbered for add_dimension: kind,
+    position (sheet mm), length or diameter (model mm).
+
+    Args:
+        view: View name or number. Empty: the first view (the base view).
+    """
+    return inv.view_curves(view)
+
+
+@tool()
+def add_dimension(curve1: int, curve2: int = 0, view: str = "", kind: str = "auto",
+                  point1: str = "", point2: str = "", position: list[float] | None = None,
+                  offset: float = 12) -> str:
+    """Inventor's general Dimension command on a view of the active drawing. Take the curve
+    numbers from find_view_curves.
+
+    kind "auto" does what the command would: one line → its length, one circle → diameter,
+    one arc → radius, two parallel lines → the distance between them, two other lines →
+    the angle, circles → the distance between centres.
+
+    Args:
+        curve1: Curve number in the view.
+        curve2: Second curve number, 0 = none.
+        view: View name or number. Empty: the first view.
+        kind: auto, horizontal, vertical, aligned, radius, diameter or angular.
+        point1: Point of curve1 to measure from: start, end, mid, center, left, right, top,
+                bottom. Empty: the curve itself (the centre of a circle or arc).
+        point2: The same for curve2.
+        position: [x, y] of the dimension text, sheet mm. Empty: `offset` mm outside the view.
+        offset: mm on the sheet; raise it (e.g. 20) to stack a second dimension on one side.
+    """
+    return inv.add_dimension(curve1, curve2, view, kind, point1, point2, position, offset)
+
+
+@tool()
 def use_content_center(category: str = "", family: str = "", size: str = "",
                    length: float = 0, file_name: str = "") -> str:
     """Browse the Content Center and make member parts to place (place_components / place_components).

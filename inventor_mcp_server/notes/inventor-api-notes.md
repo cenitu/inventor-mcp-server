@@ -148,6 +148,10 @@ the next Inventor start stays as it was. Inventor refuses to switch while any do
   `options["SheetMetalFoldedModel"] = False` for the flat pattern. `AddProjectedView(base, point, style[, scale])`
   — the direction comes from the position. Overall dimensions: `GeneralDimensions.AddLinear(point,
   sheet.CreateGeometryIntent(curve1), …(curve2), 60162 horizontal / 60163 vertical)`.
+- Other general dimensions: `AddRadius` / `AddDiameter(point, intent)`, `AddAngular(point, line1, line2)`
+  (`ModelValue` in radians), aligned = 60161. A point of a curve: `CreateGeometryIntent(curve,
+  PointIntentEnum)`, start 57857, end 57858, mid 57859, center 57860. Which side a projected view goes on
+  depends on `StylesManager.ActiveStandardStyle.FirstAngleProjection`.
 - PDF translator `{0AC6FD96-2F4D-42CE-8BE0-8AEA580399E4}`. `NameValueMap.Value(name)` is a property
   with a parameter: late-bound pywin32 can read it but not set it — use `Add`, or invoke
   `DISPATCH_PROPERTYPUT` on its DISPID.
